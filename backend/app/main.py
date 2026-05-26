@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from app.core.config import settings
 
 # Import ALL our routers
-from app.api.routes import dns, traceroute, osi, tcp, packets
+from app.api.routes import dns, traceroute, osi, tcp, packets, tls, failure
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -16,9 +16,15 @@ app.include_router(dns.router, prefix="/api/v1/dns", tags=["DNS Resolution"])
 app.include_router(traceroute.router, prefix="/api/v1/trace", tags=["Traceroute Engine"])
 app.include_router(osi.router, prefix="/api/v1/osi", tags=["OSI Model Breakdown"])
 
-# We can add the skeletons too, just to have them on the Swagger UI
+# TCP and Packet routes
 app.include_router(tcp.router, prefix="/api/v1/tcp", tags=["TCP Handshake"])
 app.include_router(packets.router, prefix="/api/v1/packets", tags=["Raw Packets"])
+
+# TLS/HTTPS/Encryption routes
+app.include_router(tls.router, prefix="/api/v1/tls", tags=["TLS & Encryption"])
+
+# Failure Simulation routes
+app.include_router(failure.router, prefix="/api/v1/failure", tags=["Failure Simulation"])
 
 @app.get("/")
 def root():

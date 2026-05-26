@@ -166,3 +166,143 @@ export const TRACE_HOP_COLORS = {
 export function getTraceHopColor(type) {
   return TRACE_HOP_COLORS[type] || { primary: '#6366f1', bg: 'rgba(99,102,241,0.1)', border: 'rgba(99,102,241,0.3)', icon: '📡', label: 'Hop' };
 }
+
+/**
+ * TLS handshake phase colors.
+ */
+export const TLS_PHASE_COLORS = {
+  hello: { primary: '#22d3ee', gradient: 'from-cyan-400 to-teal-400', bg: 'rgba(34,211,238,0.1)', border: 'rgba(34,211,238,0.3)', icon: '🟢', label: 'Hello' },
+  validation: { primary: '#f59e0b', gradient: 'from-amber-400 to-orange-500', bg: 'rgba(245,158,11,0.1)', border: 'rgba(245,158,11,0.3)', icon: '🟡', label: 'Validation' },
+  key_exchange: { primary: '#8b5cf6', gradient: 'from-purple-400 to-violet-500', bg: 'rgba(139,92,246,0.1)', border: 'rgba(139,92,246,0.3)', icon: '🔐', label: 'Key Exchange' },
+  finished: { primary: '#22c55e', gradient: 'from-green-400 to-emerald-500', bg: 'rgba(34,197,94,0.1)', border: 'rgba(34,197,94,0.3)', icon: '✅', label: 'Finished' },
+};
+
+export function getTLSPhaseColor(phase) {
+  return TLS_PHASE_COLORS[phase] || { primary: '#6366f1', gradient: 'from-indigo-500 to-purple-500', bg: 'rgba(99,102,241,0.1)', border: 'rgba(99,102,241,0.3)', icon: '🔒', label: phase };
+}
+
+/**
+ * Encryption type colors.
+ */
+export const ENCRYPTION_TYPE_COLORS = {
+  symmetric: { primary: '#22d3ee', gradient: 'from-cyan-400 to-teal-400', bg: 'rgba(34,211,238,0.1)', border: 'rgba(34,211,238,0.3)', icon: '🔑', label: 'Symmetric' },
+  asymmetric: { primary: '#8b5cf6', gradient: 'from-purple-400 to-violet-500', bg: 'rgba(139,92,246,0.1)', border: 'rgba(139,92,246,0.3)', icon: '🔐', label: 'Asymmetric' },
+  connection: { primary: '#22c55e', gradient: 'from-green-400 to-emerald-500', bg: 'rgba(34,197,94,0.1)', border: 'rgba(34,197,94,0.3)', icon: '🔌', label: 'Connection' },
+};
+
+export function getEncryptionTypeColor(type) {
+  return ENCRYPTION_TYPE_COLORS[type] || { primary: '#6366f1', gradient: 'from-indigo-500 to-purple-500', bg: 'rgba(99,102,241,0.1)', border: 'rgba(99,102,241,0.3)', icon: '🔒', label: type };
+}
+
+/**
+ * Failure scenario severity colors.
+ */
+export const FAILURE_SEVERITY_COLORS = {
+  info: { primary: '#22d3ee', bg: 'rgba(34,211,238,0.1)', border: 'rgba(34,211,238,0.3)', icon: 'ℹ️', label: 'Info' },
+  warning: { primary: '#f59e0b', bg: 'rgba(245,158,11,0.1)', border: 'rgba(245,158,11,0.3)', icon: '⚠️', label: 'Warning' },
+  error: { primary: '#ef4444', bg: 'rgba(239,68,68,0.1)', border: 'rgba(239,68,68,0.3)', icon: '❌', label: 'Error' },
+  critical: { primary: '#dc2626', bg: 'rgba(220,38,38,0.15)', border: 'rgba(220,38,38,0.4)', icon: '💀', label: 'Critical' },
+};
+
+export function getFailureSeverityColor(severity) {
+  return FAILURE_SEVERITY_COLORS[severity] || FAILURE_SEVERITY_COLORS.warning;
+}
+
+/**
+ * Failure category colors for the 7 categories.
+ */
+export const FAILURE_CATEGORY_COLORS = {
+  dns: { primary: '#22d3ee', gradient: 'from-cyan-400 to-teal-400', bg: 'rgba(34,211,238,0.1)', border: 'rgba(34,211,238,0.3)', icon: '🌐', label: 'DNS' },
+  tcp: { primary: '#22c55e', gradient: 'from-green-400 to-emerald-500', bg: 'rgba(34,197,94,0.1)', border: 'rgba(34,197,94,0.3)', icon: '🤝', label: 'TCP' },
+  tls: { primary: '#f59e0b', gradient: 'from-amber-400 to-orange-500', bg: 'rgba(245,158,11,0.1)', border: 'rgba(245,158,11,0.3)', icon: '🔒', label: 'TLS' },
+  firewall: { primary: '#ef4444', gradient: 'from-red-400 to-rose-500', bg: 'rgba(239,68,68,0.1)', border: 'rgba(239,68,68,0.3)', icon: '🛡️', label: 'Firewall' },
+  network: { primary: '#8b5cf6', gradient: 'from-purple-400 to-violet-500', bg: 'rgba(139,92,246,0.1)', border: 'rgba(139,92,246,0.3)', icon: '🌍', label: 'Network' },
+  http: { primary: '#ec4899', gradient: 'from-pink-400 to-rose-500', bg: 'rgba(236,72,153,0.1)', border: 'rgba(236,72,153,0.3)', icon: '📄', label: 'HTTP' },
+  nat: { primary: '#f97316', gradient: 'from-orange-400 to-red-500', bg: 'rgba(249,115,22,0.1)', border: 'rgba(249,115,22,0.3)', icon: '🔄', label: 'NAT' },
+};
+
+export function getFailureCategoryColor(categoryId) {
+  return FAILURE_CATEGORY_COLORS[categoryId] || { primary: '#6366f1', gradient: 'from-indigo-500 to-purple-500', bg: 'rgba(99,102,241,0.1)', border: 'rgba(99,102,241,0.3)', icon: '🔍', label: categoryId };
+}
+
+/**
+ * Packet drop phase colors.
+ */
+export const PACKET_DROP_PHASE_COLORS = {
+  normal: { primary: '#22c55e', bg: 'rgba(34,197,94,0.1)', border: 'rgba(34,197,94,0.3)', icon: '📤', label: 'Normal' },
+  loss_event: { primary: '#ef4444', bg: 'rgba(239,68,68,0.1)', border: 'rgba(239,68,68,0.3)', icon: '💔', label: 'Loss' },
+  detection: { primary: '#f59e0b', bg: 'rgba(245,158,11,0.1)', border: 'rgba(245,158,11,0.3)', icon: '🔄', label: 'Detection' },
+  retransmit: { primary: '#6366f1', bg: 'rgba(99,102,241,0.1)', border: 'rgba(99,102,241,0.3)', icon: '🔁', label: 'Retransmit' },
+  recovery: { primary: '#22d3ee', bg: 'rgba(34,211,238,0.1)', border: 'rgba(34,211,238,0.3)', icon: '✅', label: 'Recovery' },
+};
+
+export function getPacketDropPhaseColor(phaseName) {
+  const map = {
+    'Normal Transmission': 'normal',
+    'Packet Loss Event': 'loss_event',
+    'TCP Detects Loss': 'detection',
+    'Retransmission': 'retransmit',
+    'Recovery': 'recovery',
+  };
+  return PACKET_DROP_PHASE_COLORS[map[phaseName]] || PACKET_DROP_PHASE_COLORS.normal;
+}
+
+/**
+ * Firewall rule action colors.
+ */
+export const FIREWALL_ACTION_COLORS = {
+  allow: { primary: '#22c55e', bg: 'rgba(34,197,94,0.1)', border: 'rgba(34,197,94,0.3)', icon: '✅', label: 'Allow' },
+  drop: { primary: '#ef4444', bg: 'rgba(239,68,68,0.1)', border: 'rgba(239,68,68,0.3)', icon: '❌', label: 'Drop' },
+  reject: { primary: '#f59e0b', bg: 'rgba(245,158,11,0.1)', border: 'rgba(245,158,11,0.3)', icon: '🚫', label: 'Reject' },
+  inspect: { primary: '#22d3ee', bg: 'rgba(34,211,238,0.1)', border: 'rgba(34,211,238,0.3)', icon: '🔍', label: 'Inspect' },
+};
+
+export function getFirewallActionColor(action) {
+  return FIREWALL_ACTION_COLORS[action] || FIREWALL_ACTION_COLORS.drop;
+}
+
+/**
+ * Timeout simulation state colors.
+ */
+export const TIMEOUT_STATE_COLORS = {
+  sent: { primary: '#22d3ee', bg: 'rgba(34,211,238,0.1)', border: 'rgba(34,211,238,0.3)', icon: '📤', label: 'Sent' },
+  waiting: { primary: '#f59e0b', bg: 'rgba(245,158,11,0.1)', border: 'rgba(245,158,11,0.3)', icon: '⏳', label: 'Waiting' },
+  timeout: { primary: '#ef4444', bg: 'rgba(239,68,68,0.1)', border: 'rgba(239,68,68,0.3)', icon: '⏱️', label: 'Timeout' },
+  retry: { primary: '#6366f1', bg: 'rgba(99,102,241,0.1)', border: 'rgba(99,102,241,0.3)', icon: '🔄', label: 'Retry' },
+  failed: { primary: '#dc2626', bg: 'rgba(220,38,38,0.15)', border: 'rgba(220,38,38,0.4)', icon: '💀', label: 'Failed' },
+  success: { primary: '#22c55e', bg: 'rgba(34,197,94,0.1)', border: 'rgba(34,197,94,0.3)', icon: '✅', label: 'Success' },
+};
+
+export function getTimeoutStateColor(state) {
+  return TIMEOUT_STATE_COLORS[state] || TIMEOUT_STATE_COLORS.waiting;
+}
+
+/**
+ * Congestion level colors.
+ */
+export const CONGESTION_COLORS = {
+  low: { primary: '#22c55e', bg: 'rgba(34,197,94,0.1)', border: 'rgba(34,197,94,0.3)', icon: '🟢', label: 'Low' },
+  moderate: { primary: '#f59e0b', bg: 'rgba(245,158,11,0.1)', border: 'rgba(245,158,11,0.3)', icon: '🟡', label: 'Moderate' },
+  high: { primary: '#ef4444', bg: 'rgba(239,68,68,0.1)', border: 'rgba(239,68,68,0.3)', icon: '🔴', label: 'High' },
+  critical: { primary: '#dc2626', bg: 'rgba(220,38,38,0.15)', border: 'rgba(220,38,38,0.4)', icon: '💀', label: 'Critical' },
+};
+
+export function getCongestionColor(level) {
+  return CONGESTION_COLORS[level] || CONGESTION_COLORS.moderate;
+}
+
+/**
+ * Secure packet encryption state colors.
+ */
+export const SECURE_PACKET_STATE_COLORS = {
+  unencrypted: { primary: '#ef4444', bg: 'rgba(239,68,68,0.1)', border: 'rgba(239,68,68,0.3)', icon: '📄', label: 'Plaintext' },
+  encapsulated: { primary: '#f59e0b', bg: 'rgba(245,158,11,0.1)', border: 'rgba(245,158,11,0.3)', icon: '📦', label: 'Encapsulated' },
+  encrypted: { primary: '#6366f1', bg: 'rgba(99,102,241,0.1)', border: 'rgba(99,102,241,0.3)', icon: '🔒', label: 'Encrypted' },
+  authenticated: { primary: '#22d3ee', bg: 'rgba(34,211,238,0.1)', border: 'rgba(34,211,238,0.3)', icon: '✅', label: 'Authenticated' },
+  transmitted: { primary: '#22c55e', bg: 'rgba(34,197,94,0.1)', border: 'rgba(34,197,94,0.3)', icon: '📤', label: 'Transmitted' },
+  secure_tunnel: { primary: '#8b5cf6', bg: 'rgba(139,92,246,0.1)', border: 'rgba(139,92,246,0.3)', icon: '🔐', label: 'Secure Tunnel' },
+};
+
+export function getSecurePacketStateColor(state) {
+  return SECURE_PACKET_STATE_COLORS[state] || { primary: '#6366f1', bg: 'rgba(99,102,241,0.1)', border: 'rgba(99,102,241,0.3)', icon: '📦', label: state };
+}

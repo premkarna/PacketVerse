@@ -165,4 +165,222 @@ export async function startTraceroute(url) {
   }
 }
 
+/**
+ * TLS & Encryption API calls
+ */
+
+/**
+ * Full TLS/HTTPS educational explanation for a URL.
+ * POST /api/v1/tls/explain
+ */
+export async function getTLSExplanations(url) {
+  try {
+    const response = await apiClient.post('/tls/explain', { url });
+    return response.data;
+  } catch (error) {
+    if (error.response) throw new Error(error.response.data?.detail || `TLS error: ${error.response.status}`);
+    if (error.code === 'ECONNABORTED') throw new Error('TLS request timed out.');
+    throw new Error(`TLS explanation failed: ${error.message}`);
+  }
+}
+
+/**
+ * Get TLS handshake step-by-step data.
+ * GET /api/v1/tls/handshake
+ */
+export async function getTLSHandshake() {
+  try {
+    const response = await apiClient.get('/tls/handshake');
+    return response.data;
+  } catch (error) {
+    throw new Error(`TLS handshake failed: ${error.message}`);
+  }
+}
+
+/**
+ * Get TLS version comparison data.
+ * GET /api/v1/tls/versions
+ */
+export async function getTLSVersions() {
+  try {
+    const response = await apiClient.get('/tls/versions');
+    return response.data;
+  } catch (error) {
+    throw new Error(`TLS versions failed: ${error.message}`);
+  }
+}
+
+/**
+ * Get cipher suite explanations.
+ * GET /api/v1/tls/ciphers
+ */
+export async function getTLSCiphers() {
+  try {
+    const response = await apiClient.get('/tls/ciphers');
+    return response.data;
+  } catch (error) {
+    throw new Error(`Cipher suites failed: ${error.message}`);
+  }
+}
+
+/**
+ * Get certificate educational data.
+ * GET /api/v1/tls/certificate
+ */
+export async function getTLSCertificate() {
+  try {
+    const response = await apiClient.get('/tls/certificate');
+    return response.data;
+  } catch (error) {
+    throw new Error(`Certificate data failed: ${error.message}`);
+  }
+}
+
+/**
+ * Get HTTP vs HTTPS comparison.
+ * GET /api/v1/tls/comparison
+ */
+export async function getTLSComparison() {
+  try {
+    const response = await apiClient.get('/tls/comparison');
+    return response.data;
+  } catch (error) {
+    throw new Error(`HTTPS comparison failed: ${error.message}`);
+  }
+}
+
+/**
+ * Get encryption concept explanations.
+ * GET /api/v1/tls/encryption
+ */
+export async function getTLSEncryption() {
+  try {
+    const response = await apiClient.get('/tls/encryption');
+    return response.data;
+  } catch (error) {
+    throw new Error(`Encryption data failed: ${error.message}`);
+  }
+}
+
+/**
+ * Get encryption flow for a specific domain.
+ * POST /api/v1/tls/encryption/flow
+ */
+export async function getEncryptionFlow(url) {
+  try {
+    const response = await apiClient.post('/tls/encryption/flow', { url });
+    return response.data;
+  } catch (error) {
+    throw new Error(`Encryption flow failed: ${error.message}`);
+  }
+}
+
+/**
+ * Get secure packet transfer visualization data.
+ * POST /api/v1/tls/secure-packet
+ */
+export async function getSecurePacket(url) {
+  try {
+    const response = await apiClient.post('/tls/secure-packet', { url });
+    return response.data;
+  } catch (error) {
+    throw new Error(`Secure packet data failed: ${error.message}`);
+  }
+}
+
+/**
+ * Failure Simulation API calls
+ */
+
+/**
+ * Get all failure categories with educational explanations.
+ * GET /api/v1/failure/categories
+ */
+export async function getFailureCategories() {
+  try {
+    const response = await apiClient.get('/failure/categories');
+    return response.data;
+  } catch (error) {
+    throw new Error(`Failure categories failed: ${error.message}`);
+  }
+}
+
+/**
+ * Get a specific failure category by ID (dns, tcp, tls, firewall, network, http, nat).
+ * GET /api/v1/failure/category/{categoryId}
+ */
+export async function getFailureCategory(categoryId) {
+  try {
+    const response = await apiClient.get(`/failure/category/${categoryId}`);
+    return response.data;
+  } catch (error) {
+    throw new Error(`Failure category '${categoryId}' failed: ${error.message}`);
+  }
+}
+
+/**
+ * Get a specific failure scenario.
+ * GET /api/v1/failure/category/{categoryId}/scenario/{failureId}
+ */
+export async function getFailureScenario(categoryId, failureId) {
+  try {
+    const response = await apiClient.get(`/failure/category/${categoryId}/scenario/${failureId}`);
+    return response.data;
+  } catch (error) {
+    throw new Error(`Failure scenario failed: ${error.message}`);
+  }
+}
+
+/**
+ * Get failures at a specific OSI layer (1-7).
+ * GET /api/v1/failure/osi-layer/{osiLayer}
+ */
+export async function getFailuresByOSILayer(osiLayer) {
+  try {
+    const response = await apiClient.get(`/failure/osi-layer/${osiLayer}`);
+    return response.data;
+  } catch (error) {
+    throw new Error(`OSI layer failures failed: ${error.message}`);
+  }
+}
+
+/**
+ * Get failures by severity (info, warning, error, critical).
+ * GET /api/v1/failure/severity/{severity}
+ */
+export async function getFailuresBySeverity(severity) {
+  try {
+    const response = await apiClient.get(`/failure/severity/${severity}`);
+    return response.data;
+  } catch (error) {
+    throw new Error(`Severity failures failed: ${error.message}`);
+  }
+}
+
+/**
+ * Simulate a packet drop scenario for a URL/domain.
+ * POST /api/v1/failure/simulate/packet-drop
+ */
+export async function simulatePacketDrop(url) {
+  try {
+    const response = await apiClient.post('/failure/simulate/packet-drop', { url });
+    return response.data;
+  } catch (error) {
+    throw new Error(`Packet drop simulation failed: ${error.message}`);
+  }
+}
+
+/**
+ * Generate comprehensive failure simulation for a URL.
+ * POST /api/v1/failure/explain
+ */
+export async function explainFailure(url) {
+  try {
+    const response = await apiClient.post('/failure/explain', { url });
+    return response.data;
+  } catch (error) {
+    throw new Error(`Failure explanation failed: ${error.message}`);
+  }
+}
+
 export default apiClient;

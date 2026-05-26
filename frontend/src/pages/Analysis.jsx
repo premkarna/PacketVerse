@@ -7,7 +7,12 @@ import OSIVisualizer from '../components/OSIVisualizer';
 import PacketAnimation from '../components/PacketAnimation';
 import TraceGraph from '../components/TraceGraph';
 import RouterHopCard from '../components/RouterHopCard';
-import { resolveDNS, getOSIBreakdown, getTCPIPBreakdown, getTCPHandshake, getPacketJourney, startTraceroute } from '../services/api';
+import TLSVisualizer from '../components/TLSVisualizer';
+import EncryptionFlow from '../components/EncryptionFlow';
+import CertificateCard from '../components/CertificateCard';
+import SecurePacketAnimation from '../components/SecurePacketAnimation';
+import FailureVisualizer from '../components/FailureVisualizer';
+import { resolveDNS, getOSIBreakdown, getTCPIPBreakdown, getTCPHandshake, getPacketJourney, startTraceroute, getTLSExplanations, explainFailure } from '../services/api';
 
 /**
  * Tab definitions for the analysis view switching.
@@ -17,6 +22,8 @@ const TABS = [
   { id: 'osi', label: 'OSI / TCP/IP', icon: '📚' },
   { id: 'tcp', label: 'TCP Handshake', icon: '🤝' },
   { id: 'journey', label: 'Packet Journey', icon: '📦' },
+  { id: 'tls', label: 'HTTPS / TLS', icon: '🔒' },
+  { id: 'failure', label: 'Failures', icon: '⚠️' },
   { id: 'trace', label: 'Traceroute', icon: '📡' },
 ];
 
@@ -36,6 +43,8 @@ export default function Analysis() {
   const [tcpipData, setTcpipData] = useState(null);
   const [tcpData, setTcpData] = useState(null);
   const [journeyData, setJourneyData] = useState(null);
+  const [tlsData, setTlsData] = useState(null);
+  const [failureData, setFailureData] = useState(null);
   const [traceData, setTraceData] = useState(null);
   const [traceError, setTraceError] = useState(null);
   const [isTraceLoading, setIsTraceLoading] = useState(false);
@@ -70,6 +79,16 @@ export default function Analysis() {
       const journeyResult = await getPacketJourney(formattedUrl);
       setJourneyData(journeyResult);
 
+      // Fetch TLS/HTTPS explanation
+      setLoadingMessage('Fetching TLS/HTTPS data...');
+      const tlsResult = await getTLSExplanations(formattedUrl);
+      setTlsData(tlsResult);
+
+      // Fetch failure simulation data
+      setLoadingMessage('Loading failure simulations...');
+      const failureResult = await explainFailure(formattedUrl);
+      setFailureData(failureResult);
+
     } catch (err) {
       setError(err.message || 'Analysis failed. Please try again.');
     } finally {
@@ -97,6 +116,8 @@ export default function Analysis() {
     setTcpipData(null);
     setTcpData(null);
     setJourneyData(null);
+    setTlsData(null);
+    setFailureData(null);
     setSearchedUrl(rawDomain);
     setActiveTab('dns');
 
@@ -105,6 +126,13 @@ export default function Analysis() {
 
   const handleRetry = useCallback(() => {
     if (searchedUrl) {
+      setDnsData(null);
+      setOsiData(null);
+      setTcpipData(null);
+      setTcpData(null);
+      setJourneyData(null);
+      setTlsData(null);
+      setFailureData(null);
       const formatted = searchedUrl.startsWith('http://') || searchedUrl.startsWith('https://')
         ? searchedUrl
         : `https://${searchedUrl}`;
@@ -200,6 +228,8 @@ export default function Analysis() {
               osi: !!osiData,
               tcp: !!tcpData,
               journey: !!journeyData,
+              tls: !!tlsData,
+              failure: !!failureData,
               trace: !!traceData,
             }[tab.id];
 
@@ -259,6 +289,18 @@ export default function Analysis() {
               <div className="mt-6">
                 <TraceGraph journeySteps={journeyData.journey_steps} title="Router Hops Timeline" />
               </div>
+            </motion.div>
+          )}
+
+          {activeTab === 'tls' && tlsData && (
+            <motion.div key="tls" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <TLSView data={tlsData} />
+            </motion.div>
+          )}
+
+          {activeTab === 'failure' && failureData && (
+            <motion.div key="failure" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <FailureVisualizer data={failureData} />
             </motion.div>
           )}
 
@@ -343,7 +385,9 @@ export default function Analysis() {
                 networking works. <strong className="text-gray-300">DNS Resolution</strong> traces domain name lookup,
                 <strong className="text-gray-300"> OSI/TCP/IP</strong> shows protocol layers,
                 <strong className="text-gray-300"> TCP Handshake</strong> explains connection setup,
-                and <strong className="text-gray-300"> Packet Journey</strong> follows the data across the globe.
+                <strong className="text-gray-300"> Packet Journey</strong> follows the data across the globe,
+                <strong className="text-gray-300"> HTTPS/TLS</strong> explains encryption and secure communication,
+                and <strong className="text-gray-300"> Failures</strong> simulates network errors and packet loss scenarios.
               </p>
             </div>
           </div>
@@ -441,6 +485,128 @@ function TracerouteView({ data }) {
           </motion.div>
         ))}
       </div>
+    </div>
+  );
+}
+
+/**
+ * TCPHandshakeView — Sub-component showing TCP 3-way handshake + TLS handshake.
+ */
+/**
+ * TLSView — Sub-component for the HTTPS/TLS tab showing handshake,
+ * encryption, certificates, and secure packet visualization.
+ */
+function TLSView({ data }) {
+  const [activeSubTab, setActiveSubTab] = useState('handshake');
+
+  if (!data) return null;
+
+  const subTabs = [
+    { id: 'handshake', label: 'TLS Handshake', icon: '🤝' },
+    { id: 'encryption', label: 'Encryption', icon: '🔐' },
+    { id: 'certificates', label: 'Certificates', icon: '📜' },
+    { id: 'secure-packet', label: 'Secure Packet', icon: '📦' },
+  ];
+
+  return (
+    <div className="space-y-6">
+      {/* HTTP vs HTTPS Quick Compare */}
+      {data.https_vs_http && (
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+        >
+          {/* HTTP Card */}
+          <div className="relative overflow-hidden rounded-xl border border-red-900/40 p-4 bg-gradient-to-br from-red-950/20 to-[#0a0a1a]">
+            <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-red-500 to-red-700/50" />
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-lg">🔓</span>
+              <span className="text-sm font-bold text-red-400">HTTP</span>
+              <span className="px-2 py-0.5 rounded text-[9px] font-mono bg-red-500/10 text-red-400 border border-red-500/30">
+                Port 80
+              </span>
+            </div>
+            <p className="text-[11px] text-gray-500 leading-relaxed mb-2">{data.https_vs_http.http?.description}</p>
+            <div className="space-y-1">
+              {data.https_vs_http.http?.risks?.slice(0, 2).map((risk, i) => (
+                <div key={i} className="flex items-start gap-1.5">
+                  <span className="text-red-400 text-[9px] mt-0.5">⚠</span>
+                  <span className="text-[10px] text-gray-600">{risk}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* HTTPS Card */}
+          <div className="relative overflow-hidden rounded-xl border border-green-900/40 p-4 bg-gradient-to-br from-green-950/20 to-[#0a0a1a]">
+            <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-green-500 to-green-700/50" />
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-lg">🔒</span>
+              <span className="text-sm font-bold text-green-400">HTTPS</span>
+              <span className="px-2 py-0.5 rounded text-[9px] font-mono bg-green-500/10 text-green-400 border border-green-500/30">
+                Port 443
+              </span>
+            </div>
+            <p className="text-[11px] text-gray-500 leading-relaxed mb-2">{data.https_vs_http.https?.description}</p>
+            <div className="space-y-1">
+              {data.https_vs_http.https?.benefits?.slice(0, 3).map((benefit, i) => (
+                <div key={i} className="flex items-start gap-1.5">
+                  <span className="text-green-400 text-[9px] mt-0.5">✓</span>
+                  <span className="text-[10px] text-gray-500">{benefit}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </motion.div>
+      )}
+
+      {/* Sub-tab navigation */}
+      <div className="flex items-center gap-1 p-1 rounded-xl bg-[#0a0a1a]/80 border border-[#1a1a4e]/40">
+        {subTabs.map((tab) => {
+          const isActive = activeSubTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setActiveSubTab(tab.id)}
+              className={`flex-1 py-2 px-2 rounded-lg text-center transition-all ${
+                isActive ? 'bg-indigo-600/20 shadow-sm' : 'hover:bg-gray-800/20'
+              }`}
+            >
+              <span className="text-sm block">{tab.icon}</span>
+              <span className={`text-[9px] font-medium mt-0.5 block ${
+                isActive ? 'text-indigo-300' : 'text-gray-600'
+              }`}>
+                {tab.label}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Sub-tab content */}
+      <AnimatePresence mode="wait">
+        {activeSubTab === 'handshake' && (
+          <motion.div key="handshake" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <TLSVisualizer data={data} />
+          </motion.div>
+        )}
+        {activeSubTab === 'encryption' && (
+          <motion.div key="encryption" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <EncryptionFlow data={data.encryption_concepts || data} />
+          </motion.div>
+        )}
+        {activeSubTab === 'certificates' && (
+          <motion.div key="certificates" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <CertificateCard data={data.certificate} />
+          </motion.div>
+        )}
+        {activeSubTab === 'secure-packet' && (
+          <motion.div key="secure-packet" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <SecurePacketAnimation data={data.secure_packet} />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
