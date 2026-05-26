@@ -8,6 +8,17 @@ export default function Navbar() {
   const links = [
     { to: '/', label: 'Home', icon: '🏠' },
     { to: '/analysis', label: 'Analysis', icon: '🔬' },
+    { to: '/learn', label: 'Learn', icon: '📚' },
+    { to: '/physical-layer', label: 'Physical', icon: '⚡' },
+    { to: '/datalink-layer', label: 'Data Link', icon: '🔗' },
+    { to: '/network-layer', label: 'Network', icon: '🌐' },
+    { to: '/routing-layer', label: 'Routing', icon: '🗺️' },
+    { to: '/transport-layer', label: 'Transport', icon: '📦' },
+    { to: '/app-layer', label: 'Application', icon: '🌍' },
+    { to: '/lab', label: 'Network Lab', icon: '🔬' },
+    { to: '/ai-tutor', label: 'AI Tutor', icon: '🤖' },
+    { to: '/login', label: 'Login', icon: '🔑' },
+    { to: '/signup', label: 'Sign Up', icon: '📝' },
     { to: '/about', label: 'About', icon: 'ℹ️' },
   ];
 
