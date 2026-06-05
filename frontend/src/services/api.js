@@ -129,6 +129,9 @@ export async function getPacketSample(protocol) {
     const response = await apiClient.get(`/packets/sample/${protocol}`);
     return response.data;
   } catch (error) {
+    if (error.response) {
+      throw new Error(error.response.data?.detail || `Packet sample error: ${error.response.status}`);
+    }
     throw new Error(`Packet sample failed: ${error.message}`);
   }
 }
@@ -143,7 +146,15 @@ export async function checkHealth() {
       timeout: 5000,
     });
     return response.data;
-  } catch {
+  } catch (error) {
+    if (error.response) {
+      console.error(`Health check returned ${error.response.status}:`, error.response.data);
+      return { status: 'error', code: error.response.status, detail: error.response.data?.detail || 'Server error' };
+    }
+    if (error.code === 'ECONNABORTED') {
+      console.error('Health check timed out');
+      return { status: 'timeout' };
+    }
     return { status: 'offline' };
   }
 }
@@ -193,6 +204,9 @@ export async function getTLSHandshake() {
     const response = await apiClient.get('/tls/handshake');
     return response.data;
   } catch (error) {
+    if (error.response) {
+      throw new Error(error.response.data?.detail || `TLS handshake error: ${error.response.status}`);
+    }
     throw new Error(`TLS handshake failed: ${error.message}`);
   }
 }
@@ -206,6 +220,9 @@ export async function getTLSVersions() {
     const response = await apiClient.get('/tls/versions');
     return response.data;
   } catch (error) {
+    if (error.response) {
+      throw new Error(error.response.data?.detail || `TLS versions error: ${error.response.status}`);
+    }
     throw new Error(`TLS versions failed: ${error.message}`);
   }
 }
@@ -219,6 +236,9 @@ export async function getTLSCiphers() {
     const response = await apiClient.get('/tls/ciphers');
     return response.data;
   } catch (error) {
+    if (error.response) {
+      throw new Error(error.response.data?.detail || `Cipher suites error: ${error.response.status}`);
+    }
     throw new Error(`Cipher suites failed: ${error.message}`);
   }
 }
@@ -232,6 +252,9 @@ export async function getTLSCertificate() {
     const response = await apiClient.get('/tls/certificate');
     return response.data;
   } catch (error) {
+    if (error.response) {
+      throw new Error(error.response.data?.detail || `Certificate data error: ${error.response.status}`);
+    }
     throw new Error(`Certificate data failed: ${error.message}`);
   }
 }
@@ -245,6 +268,9 @@ export async function getTLSComparison() {
     const response = await apiClient.get('/tls/comparison');
     return response.data;
   } catch (error) {
+    if (error.response) {
+      throw new Error(error.response.data?.detail || `HTTPS comparison error: ${error.response.status}`);
+    }
     throw new Error(`HTTPS comparison failed: ${error.message}`);
   }
 }
@@ -258,6 +284,9 @@ export async function getTLSEncryption() {
     const response = await apiClient.get('/tls/encryption');
     return response.data;
   } catch (error) {
+    if (error.response) {
+      throw new Error(error.response.data?.detail || `Encryption data error: ${error.response.status}`);
+    }
     throw new Error(`Encryption data failed: ${error.message}`);
   }
 }
@@ -271,6 +300,9 @@ export async function getEncryptionFlow(url) {
     const response = await apiClient.post('/tls/encryption/flow', { url });
     return response.data;
   } catch (error) {
+    if (error.response) {
+      throw new Error(error.response.data?.detail || `Encryption flow error: ${error.response.status}`);
+    }
     throw new Error(`Encryption flow failed: ${error.message}`);
   }
 }
@@ -284,6 +316,9 @@ export async function getSecurePacket(url) {
     const response = await apiClient.post('/tls/secure-packet', { url });
     return response.data;
   } catch (error) {
+    if (error.response) {
+      throw new Error(error.response.data?.detail || `Secure packet error: ${error.response.status}`);
+    }
     throw new Error(`Secure packet data failed: ${error.message}`);
   }
 }
@@ -301,6 +336,9 @@ export async function getFailureCategories() {
     const response = await apiClient.get('/failure/categories');
     return response.data;
   } catch (error) {
+    if (error.response) {
+      throw new Error(error.response.data?.detail || `Failure categories error: ${error.response.status}`);
+    }
     throw new Error(`Failure categories failed: ${error.message}`);
   }
 }
@@ -314,6 +352,9 @@ export async function getFailureCategory(categoryId) {
     const response = await apiClient.get(`/failure/category/${categoryId}`);
     return response.data;
   } catch (error) {
+    if (error.response) {
+      throw new Error(error.response.data?.detail || `Failure category '${categoryId}' error: ${error.response.status}`);
+    }
     throw new Error(`Failure category '${categoryId}' failed: ${error.message}`);
   }
 }
@@ -327,6 +368,9 @@ export async function getFailureScenario(categoryId, failureId) {
     const response = await apiClient.get(`/failure/category/${categoryId}/scenario/${failureId}`);
     return response.data;
   } catch (error) {
+    if (error.response) {
+      throw new Error(error.response.data?.detail || `Failure scenario error: ${error.response.status}`);
+    }
     throw new Error(`Failure scenario failed: ${error.message}`);
   }
 }
@@ -340,6 +384,9 @@ export async function getFailuresByOSILayer(osiLayer) {
     const response = await apiClient.get(`/failure/osi-layer/${osiLayer}`);
     return response.data;
   } catch (error) {
+    if (error.response) {
+      throw new Error(error.response.data?.detail || `OSI layer failures error: ${error.response.status}`);
+    }
     throw new Error(`OSI layer failures failed: ${error.message}`);
   }
 }
@@ -353,6 +400,9 @@ export async function getFailuresBySeverity(severity) {
     const response = await apiClient.get(`/failure/severity/${severity}`);
     return response.data;
   } catch (error) {
+    if (error.response) {
+      throw new Error(error.response.data?.detail || `Severity failures error: ${error.response.status}`);
+    }
     throw new Error(`Severity failures failed: ${error.message}`);
   }
 }
@@ -366,6 +416,9 @@ export async function simulatePacketDrop(url) {
     const response = await apiClient.post('/failure/simulate/packet-drop', { url });
     return response.data;
   } catch (error) {
+    if (error.response) {
+      throw new Error(error.response.data?.detail || `Packet drop simulation error: ${error.response.status}`);
+    }
     throw new Error(`Packet drop simulation failed: ${error.message}`);
   }
 }
@@ -379,6 +432,9 @@ export async function explainFailure(url) {
     const response = await apiClient.post('/failure/explain', { url });
     return response.data;
   } catch (error) {
+    if (error.response) {
+      throw new Error(error.response.data?.detail || `Failure explanation error: ${error.response.status}`);
+    }
     throw new Error(`Failure explanation failed: ${error.message}`);
   }
 }

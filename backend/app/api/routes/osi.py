@@ -34,6 +34,8 @@ async def get_osi_breakdown(request: OSIRequest, client_req: Request):
             "status": "success",
             "data": result
         }
+    except HTTPException:
+        raise
     except Exception as e:
         app_logger.error(f"OSI Route error: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=f"OSI breakdown failed: {str(e)}")

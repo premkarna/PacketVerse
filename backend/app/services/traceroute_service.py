@@ -38,7 +38,7 @@ async def execute_traceroute(target_ip: str) -> Dict[str, Any]:
         if process.returncode != 0 and not stdout:
             error_msg = stderr.decode().strip()
             app_logger.error(f"Traceroute failed: {error_msg}")
-            return {"target": target_ip, "hops": [], "error": "Command failed"}
+            return {"target": target_ip, "hops": [], "error": error_msg or f"Traceroute exited with code {process.returncode}"}
             
         raw_output = stdout.decode('utf-8', errors='ignore')
         hops = _parse_traceroute_output(raw_output, os_name)

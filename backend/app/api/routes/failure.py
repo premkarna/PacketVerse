@@ -50,9 +50,11 @@ async def list_failure_categories():
     """Get all failure categories with their scenarios."""
     try:
         return {"categories": get_all_failure_categories()}
+    except HTTPException:
+        raise
     except Exception as e:
         app_logger.error(f"Error fetching failure categories: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to fetch failure categories")
+        raise HTTPException(status_code=500, detail=f"Failed to fetch failure categories: {str(e)}")
 
 
 @router.get("/category/{category_id}")
@@ -67,7 +69,7 @@ async def get_category(category_id: str):
         raise
     except Exception as e:
         app_logger.error(f"Error fetching category {category_id}: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to fetch failure category")
+        raise HTTPException(status_code=500, detail=f"Failed to fetch failure category '{category_id}': {str(e)}")
 
 
 @router.get("/category/{category_id}/scenario/{failure_id}")
@@ -82,7 +84,7 @@ async def get_scenario(category_id: str, failure_id: str):
         raise
     except Exception as e:
         app_logger.error(f"Error fetching scenario {failure_id} from {category_id}: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to fetch failure scenario")
+        raise HTTPException(status_code=500, detail=f"Failed to fetch failure scenario '{failure_id}': {str(e)}")
 
 
 @router.get("/osi-layer/{osi_layer}")
@@ -99,7 +101,7 @@ async def get_by_osi_layer(osi_layer: int):
         raise
     except Exception as e:
         app_logger.error(f"Error fetching failures for OSI layer {osi_layer}: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to fetch OSI layer failures")
+        raise HTTPException(status_code=500, detail=f"Failed to fetch OSI layer {osi_layer} failures: {str(e)}")
 
 
 @router.get("/severity/{severity}")
@@ -117,7 +119,7 @@ async def get_by_severity(severity: str):
         raise
     except Exception as e:
         app_logger.error(f"Error fetching failures for severity {severity}: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to fetch severity failures")
+        raise HTTPException(status_code=500, detail=f"Failed to fetch '{severity}' severity failures: {str(e)}")
 
 
 @router.post("/simulate/packet-drop")
@@ -125,9 +127,11 @@ async def simulate_packet_drop_endpoint(request: URLRequest):
     """Simulate a packet drop scenario for a domain."""
     try:
         return simulate_packet_drop(request.url)
+    except HTTPException:
+        raise
     except Exception as e:
         app_logger.error(f"Packet drop simulation error: {str(e)}")
-        raise HTTPException(status_code=500, detail="Packet drop simulation failed")
+        raise HTTPException(status_code=500, detail=f"Packet drop simulation failed: {str(e)}")
 
 
 @router.post("/explain")
@@ -135,6 +139,8 @@ async def explain_failure(request: URLRequest):
     """Generate a comprehensive failure simulation response for a URL."""
     try:
         return generate_failure_summary(request.url)
+    except HTTPException:
+        raise
     except Exception as e:
         app_logger.error(f"Failure simulation error for {request.url}: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failure simulation failed")
+        raise HTTPException(status_code=500, detail=f"Failure simulation failed: {str(e)}")

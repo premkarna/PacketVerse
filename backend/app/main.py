@@ -1,6 +1,8 @@
 # backend/app/main.py
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from app.core.config import settings
+from app.core.logger import app_logger
 
 # Import ALL our routers
 from app.api.routes import dns, traceroute, osi, tcp, packets, tls, failure
@@ -10,6 +12,15 @@ app = FastAPI(
     version=settings.VERSION,
     openapi_url=f"{settings.API_V1_STR}/openapi.json"
 )
+
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    app_logger.error(f"Unhandled error on {request.method} {request.url.path}: {exc}")
+    return JSONResponse(
+        status_code=500,
+        content={"detail": f"Internal server error: {str(exc)}"},
+    )
 
 # Register the routes with clean prefixes
 app.include_router(dns.router, prefix="/api/v1/dns", tags=["DNS Resolution"])
