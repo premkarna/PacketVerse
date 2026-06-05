@@ -41,7 +41,9 @@ async def simulate_tcp_handshake(request: TCPRequest):
 
         # Parse URL to extract domain and determine if HTTPS
         parsed = parse_url(request.url)
-        domain = parsed["domain"] if parsed else request.url
+        if not parsed:
+            raise HTTPException(status_code=400, detail=f"Invalid URL format: {request.url}")
+
         dest_ip = "127.0.0.1"  # Will be resolved if needed
 
         # Use the service to generate educational data
@@ -61,6 +63,8 @@ async def simulate_tcp_handshake(request: TCPRequest):
             "tls_handshake": result.get("tls_handshake"),
             "tls_summary": result.get("tls_summary"),
         }
+    except HTTPException:
+        raise
     except Exception as e:
         app_logger.error(f"TCP handshake error: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=f"TCP handshake failed: {str(e)}")

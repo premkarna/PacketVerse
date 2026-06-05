@@ -151,7 +151,7 @@ async def resolve_domain_full(url: str) -> Dict[str, Any]:
             "query_type": "NS",
             "response_data": [f"Note: {str(e)}"],
             "duration_ms": round((time.time() - root_step_start) * 1000, 2),
-            "status": "success",
+            "status": "warning",
             "educational_note": "Root servers delegate TLDs but don't store domain-level records."
         })
         tld_servers = _simulate_tld_delegation(domain)
@@ -219,17 +219,20 @@ async def resolve_domain_full(url: str) -> Dict[str, Any]:
             final_ips = await _query_a_records(domain, authoritative_server_ip)
         except Exception as e:
             app_logger.warning(f"Auth query failed for {domain} via {authoritative_server_ip}: {e}")
+            errors.append(f"Authoritative query failed: {str(e)}")
 
     if not final_ips:
         try:
             final_ips = await _query_with_recursive_resolver(domain)
         except Exception as e:
             app_logger.error(f"Recursive resolution failed for {domain}: {e}")
+            errors.append(f"Recursive resolver failed: {str(e)}")
 
     if not final_ips:
         try:
             final_ips = await _basic_socket_lookup(domain)
         except Exception as e:
+            app_logger.error(f"Socket lookup failed for {domain}: {e}")
             errors.append(f"All resolution methods failed: {str(e)}")
 
     step_status = "success" if final_ips else "error"
@@ -425,7 +428,8 @@ async def _basic_socket_lookup(domain: str) -> List[str]:
         loop = asyncio.get_running_loop()
         addr_info = await loop.getaddrinfo(domain, None, family=socket.AF_INET)
         return list(set([info[4][0] for info in addr_info]))
-    except Exception:
+    except Exception as e:
+        app_logger.warning(f"Socket lookup failed for {domain}: {e}")
         return []
 
 

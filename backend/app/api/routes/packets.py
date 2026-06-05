@@ -1,5 +1,6 @@
 # backend/app/api/routes/packets.py
 from fastapi import APIRouter, HTTPException
+from app.core.logger import app_logger
 
 router = APIRouter()
 
@@ -12,7 +13,7 @@ async def get_raw_packet_sample(protocol: str):
     valid_protocols = ["TCP", "UDP", "ICMP"]
     
     if protocol not in valid_protocols:
-        raise HTTPException(status_code=400, detail="Unsupported protocol requested.")
+        raise HTTPException(status_code=400, detail=f"Unsupported protocol '{protocol}'. Must be one of: {', '.join(valid_protocols)}")
         
     try:
         # Mocking a raw ICMP (Ping/Traceroute) packet structure
@@ -28,4 +29,5 @@ async def get_raw_packet_sample(protocol: str):
             "packet_details": packet_data
         }
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        app_logger.error(f"Packet sample error for {protocol}: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to generate packet sample: {str(e)}")
